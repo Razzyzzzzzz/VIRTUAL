@@ -1,0 +1,1 @@
+export const nav=[{to:'/',label:'Home'},{to:'/about',label:'About'},{to:'/services',label:'Services'},{to:'/for-business',label:'For Business'},{to:'/for-apprentice',label:'For Apprentice'},{to:'/blog',label:'Blog'},{to:'/contact-us',label:'Contact Us'}]

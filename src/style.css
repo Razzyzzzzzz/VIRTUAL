@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0b1f3a;
+  --color-navy2: #14305a;
+  --color-teal: #0f9d8a;
+  --color-mist: #f4f7f9;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+/* Custom styles are inside layers so Tailwind utilities (hidden, md:inline-flex, etc.) can override them */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #1c2b3f;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--color-navy);
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.4rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+
+  .btn-p {
+    background: var(--color-teal);
+    color: #fff;
+  }
+
+  .btn-p:hover {
+    background: #0c8575;
+  }
+
+  .btn-o {
+    border: 1px solid #0b1f3a33;
+    color: var(--color-navy);
+  }
+
+  .btn-o:hover {
+    border-color: var(--color-navy);
+  }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}

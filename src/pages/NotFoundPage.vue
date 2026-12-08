@@ -1,0 +1,1 @@
+<template><section class="mx-auto max-w-xl px-5 py-32 text-center"><p class="text-teal font-semibold">404</p><h1 class="text-5xl font-bold mt-2">Page not found</h1><RouterLink to="/" class="btn btn-p mt-8">Back to Home</RouterLink></section></template>
