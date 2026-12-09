@@ -1,6 +1,25 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Brain, CalendarCheck, Handshake, Plus, UserCheck, Users } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import {
+  ArrowRight,
+  BadgeCheck,
+  Brain,
+  CalendarCheck,
+  Clock,
+  Handshake,
+  Plus,
+  Quote,
+  UserCheck,
+  Users,
+  Wallet,
+} from 'lucide-vue-next'
+
+// Facts taken from the FAQ on this page
+const heroHighlights = [
+  { icon: BadgeCheck, label: 'Top 5% of candidates matched' },
+  { icon: Wallet, label: 'No hiring fees' },
+  { icon: Clock, label: '20–30 hrs/week, flexible' },
+]
 
 // Free stock photo (Unsplash License)
 const heroImage =
@@ -47,6 +66,21 @@ const steps = [
   { label: 'Collaborate + grow', text: 'Adjust or expand your team as you scale.' },
 ]
 const activeStep = ref(0)
+const currentStep = computed(() => steps[activeStep.value])
+
+// Arrow-key navigation for the step tabs
+function onTabKeydown(event: KeyboardEvent) {
+  const last = steps.length - 1
+  let next = activeStep.value
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = activeStep.value === last ? 0 : activeStep.value + 1
+  else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = activeStep.value === 0 ? last : activeStep.value - 1
+  else if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = last
+  else return
+  event.preventDefault()
+  activeStep.value = next
+  document.getElementById(`step-tab-${next}`)?.focus()
+}
 
 const videos = [
   {
@@ -108,34 +142,73 @@ const faqs = [
   },
 ]
 
-const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
+const heading = 'poppins text-center text-3xl font-extrabold text-navy md:text-4xl'
 </script>
 
 <template>
   <!-- Why work with an apprentice -->
-  <section class="bg-mist py-12 md:py-20">
-    <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
+  <section class="relative overflow-hidden bg-mist py-14 md:py-24">
+    <div
+      class="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-teal/10 blur-3xl"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-2 md:gap-16">
       <div class="text-center md:text-left">
-        <p class="text-xs font-semibold uppercase tracking-widest text-teal">For business</p>
-        <h1 class="poppins mt-3 text-3xl font-extrabold leading-tight md:text-5xl">
-          Why Work With an Apprentice?
+        <p
+          class="inline-flex items-center gap-2 rounded-full bg-teal/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-teal"
+        >
+          <span class="size-1.5 rounded-full bg-teal" aria-hidden="true"></span>
+          For business
+        </p>
+        <h1
+          class="poppins mt-5 text-4xl font-extrabold leading-[1.1] tracking-normal text-navy [word-spacing:0.08em] md:text-5xl lg:text-6xl"
+        >
+          Why Work With an <span class="text-teal">Apprentice?</span>
         </h1>
-        <p class="mt-6 font-semibold text-navy">
+        <p class="mt-6 text-lg font-semibold text-navy md:text-xl">
           Eager, coachable talent. Global perspective. Local impact.
         </p>
-        <p class="mt-3 text-slate-600">
+        <p class="mx-auto mt-3 max-w-xl leading-relaxed text-slate-600 md:mx-0 md:text-lg">
           ApprenticeSync gives you access to pre-trained, motivated Filipino VAs ready to learn and
           contribute.
         </p>
-        <RouterLink to="/contact-us" class="btn btn-p mt-8 w-full justify-center sm:w-auto">
-          Request a Match
-        </RouterLink>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
+          <RouterLink
+            to="/contact-us"
+            class="btn btn-p w-full items-center justify-center gap-2 sm:w-auto"
+          >
+            Request a Match
+            <ArrowRight :size="18" aria-hidden="true" />
+          </RouterLink>
+          <a href="#how-it-works" class="btn btn-o w-full justify-center sm:w-auto">How it works</a>
+        </div>
+
+        <ul
+          class="mt-10 flex flex-col gap-3 border-t border-slate-200 pt-6 text-sm font-medium text-slate-700 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6 md:justify-start"
+        >
+          <li v-for="item in heroHighlights" :key="item.label" class="flex items-center justify-center gap-2 md:justify-start">
+            <component :is="item.icon" :size="18" class="shrink-0 text-teal" aria-hidden="true" />
+            {{ item.label }}
+          </li>
+        </ul>
       </div>
-      <img
-        :src="heroImage"
-        alt="Virtual assistant wearing a headset at a computer"
-        class="aspect-3/2 w-full rounded-2xl object-cover shadow-xl"
-      />
+
+      <div class="relative">
+        <div
+          class="absolute -bottom-4 -left-4 size-full rounded-2xl border-2 border-teal/30"
+          aria-hidden="true"
+        ></div>
+        <img
+          :src="heroImage"
+          alt="Virtual assistant wearing a headset at a computer"
+          width="1200"
+          height="800"
+          fetchpriority="high"
+          class="relative aspect-[3/2] w-full rounded-2xl object-cover shadow-2xl ring-1 ring-slate-900/5"
+        />
+      </div>
     </div>
   </section>
 
@@ -143,7 +216,7 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
   <section class="bg-navy2/10 py-14 md:py-20">
     <div class="mx-auto max-w-6xl px-5">
       <h2 :class="heading">Why Partner with ApprenticeSync?</h2>
-      <p class="mx-auto mt-4 max-w-3xl text-center text-slate-600">
+      <p class="mx-auto mt-4 max-w-3xl text-center leading-relaxed text-slate-600">
         Empower your business while shaping the future of Filipino virtual assistants. Here’s what
         you gain when you join our growing network of apprenticeship partners.
       </p>
@@ -151,14 +224,16 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
         <li
           v-for="benefit in benefits"
           :key="benefit.title"
-          class="group w-full rounded-2xl bg-white p-7 text-center shadow-lg transition hover:-translate-y-1 hover:shadow-2xl sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
+          class="group w-full rounded-2xl border border-slate-100 bg-white p-7 text-center shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
         >
           <span
             class="mx-auto grid size-16 place-items-center rounded-full bg-mist text-navy transition group-hover:bg-teal group-hover:text-white"
           >
             <component :is="benefit.icon" :size="32" aria-hidden="true" />
           </span>
-          <h3 class="poppins mt-5 text-sm font-bold uppercase tracking-wide">{{ benefit.title }}</h3>
+          <h3 class="poppins mt-5 text-sm font-bold uppercase tracking-wide text-navy">
+            {{ benefit.title }}
+          </h3>
           <p class="mt-3 text-sm leading-relaxed text-slate-600">{{ benefit.text }}</p>
         </li>
       </ul>
@@ -166,33 +241,58 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
   </section>
 
   <!-- How it works -->
-  <section class="mx-auto mt-16 grid max-w-6xl items-center gap-10 px-5 md:mt-24 md:grid-cols-5">
+  <section
+    id="how-it-works"
+    class="mx-auto mt-16 grid max-w-6xl scroll-mt-24 items-center gap-10 px-5 md:mt-24 md:grid-cols-5"
+  >
     <img
       :src="howImage"
       alt="Team collaborating in an office"
-      class="aspect-video w-full rounded-2xl object-cover shadow-xl md:col-span-2 md:aspect-4/5"
+      width="800"
+      height="1000"
+      class="aspect-video w-full rounded-2xl object-cover shadow-xl md:col-span-2 md:aspect-[4/5]"
       loading="lazy"
     />
 
     <div class="md:col-span-3">
       <h2 :class="heading">How It Works</h2>
 
-      <div class="mt-8 grid gap-3 sm:grid-cols-2">
+      <div role="tablist" aria-label="How it works steps" class="mt-8 grid gap-3 sm:grid-cols-2">
         <button
           v-for="(step, index) in steps"
+          :id="`step-tab-${index}`"
           :key="step.label"
           type="button"
-          :aria-pressed="activeStep === index"
-          class="cursor-pointer rounded-lg px-4 py-3 text-sm font-semibold uppercase tracking-wide transition"
+          role="tab"
+          :aria-selected="activeStep === index"
+          :aria-controls="`step-panel`"
+          :tabindex="activeStep === index ? 0 : -1"
+          class="flex cursor-pointer items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-semibold uppercase tracking-wide transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           :class="activeStep === index ? 'bg-teal text-white shadow-md' : 'bg-mist text-navy hover:bg-navy2/10'"
           @click="activeStep = index"
+          @keydown="onTabKeydown"
         >
-          {{ index + 1 }}. {{ step.label }}
+          <span
+            class="grid size-7 shrink-0 place-items-center rounded-full text-xs"
+            :class="activeStep === index ? 'bg-white/20' : 'bg-white'"
+          >
+            {{ index + 1 }}
+          </span>
+          {{ step.label }}
         </button>
       </div>
 
-      <div class="mt-5 min-h-36 rounded-xl border-2 border-navy2 p-6" aria-live="polite">
-        <p class="leading-relaxed text-slate-700">{{ steps[activeStep]?.text }}</p>
+      <div
+        id="step-panel"
+        role="tabpanel"
+        :aria-labelledby="`step-tab-${activeStep}`"
+        class="mt-5 min-h-36 rounded-xl border-2 border-navy2 bg-white p-6"
+        aria-live="polite"
+      >
+        <p class="text-xs font-semibold uppercase tracking-widest text-teal">
+          Step {{ activeStep + 1 }} of {{ steps.length }}
+        </p>
+        <p class="mt-2 leading-relaxed text-slate-700">{{ currentStep?.text }}</p>
       </div>
 
       <div class="mt-6 text-center">
@@ -214,7 +314,7 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
         <article
           v-for="video in videos"
           :key="video.id"
-          class="grid items-start gap-6 rounded-2xl bg-white p-5 shadow-xl md:grid-cols-2 md:p-7"
+          class="grid items-start gap-6 rounded-2xl bg-white p-5 shadow-xl md:grid-cols-2 md:gap-8 md:p-7"
         >
           <iframe
             :src="`https://www.youtube-nocookie.com/embed/${video.id}`"
@@ -225,9 +325,18 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
             allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen
           />
-          <div class="grid gap-3 text-sm leading-relaxed text-slate-600">
-            <p v-for="text in video.paragraphs" :key="text">{{ text }}</p>
-            <p class="font-bold text-navy">{{ video.closing }}</p>
+          <div class="grid gap-3 leading-relaxed text-slate-600">
+            <h3 class="poppins text-lg font-bold leading-snug text-navy">{{ video.title }}</h3>
+            <p
+              v-for="text in video.paragraphs"
+              :key="text"
+              :class="text.startsWith('–') ? 'font-semibold text-navy' : ''"
+            >
+              {{ text }}
+            </p>
+            <p class="mt-1 border-l-4 border-teal bg-mist/60 py-2 pl-4 font-bold text-navy">
+              {{ video.closing }}
+            </p>
           </div>
         </article>
       </div>
@@ -238,10 +347,11 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
           :key="story.name"
           class="flex flex-col rounded-2xl border-t-4 border-teal bg-white p-7 shadow-xl"
         >
-          <blockquote class="flex-1 italic leading-relaxed text-slate-600">
-            “{{ story.quote }}”
+          <Quote :size="28" class="text-teal/30" aria-hidden="true" />
+          <blockquote class="mt-3 flex-1 leading-relaxed text-slate-600">
+            {{ story.quote }}
           </blockquote>
-          <figcaption class="mt-6 flex items-center gap-3">
+          <figcaption class="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
             <span
               class="grid size-12 shrink-0 place-items-center rounded-full bg-navy font-bold text-white"
               aria-hidden="true"
@@ -255,6 +365,13 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
           </figcaption>
         </figure>
       </div>
+
+      <div class="mt-10 text-center">
+        <RouterLink to="/contact-us" class="btn btn-p inline-flex items-center justify-center gap-2">
+          Start your apprenticeship
+          <ArrowRight :size="18" aria-hidden="true" />
+        </RouterLink>
+      </div>
     </div>
   </section>
 
@@ -267,10 +384,10 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
         :key="faq.q"
         name="business-faq"
         :open="index === 0"
-        class="group rounded-xl border border-slate-200 bg-white shadow-sm open:border-navy2"
+        class="group rounded-xl border border-slate-200 bg-white shadow-sm transition open:border-teal open:shadow-md"
       >
         <summary
-          class="flex cursor-pointer list-none items-center gap-3 p-5 font-semibold text-navy [&::-webkit-details-marker]:hidden"
+          class="flex cursor-pointer list-none items-center gap-3 rounded-xl p-5 font-semibold text-navy focus-visible:outline-2 focus-visible:outline-teal [&::-webkit-details-marker]:hidden"
         >
           <Plus :size="20" class="shrink-0 text-teal transition group-open:rotate-45" aria-hidden="true" />
           {{ faq.q }}
@@ -283,13 +400,13 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
   <!-- Hire CTA -->
   <section class="-mb-16 mt-16 bg-mist px-5 py-14 md:-mb-24 md:mt-24 md:py-20">
     <div
-      class="mx-auto flex max-w-4xl flex-col items-center gap-8 rounded-2xl border-2 border-navy2 bg-white p-7 text-center shadow-2xl md:flex-row md:justify-between md:p-10 md:text-left"
+      class="mx-auto flex max-w-4xl flex-col items-center gap-8 rounded-2xl bg-navy p-8 text-center shadow-2xl md:flex-row md:justify-between md:p-12 md:text-left"
     >
       <div>
-        <h2 class="poppins text-xl font-bold text-navy2 md:text-2xl">
+        <h2 class="poppins text-xl font-bold text-white md:text-2xl">
           Ready to grow your workforce with skilled apprentices?
         </h2>
-        <p class="mt-3 text-slate-600">
+        <p class="mt-3 text-slate-300">
           Join our network of satisfied business partners and start building a stronger team with
           skilled apprentices.
         </p>

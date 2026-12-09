@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import {
+  ArrowRight,
   BadgeCheck,
+  Briefcase,
+  Calculator,
+  ClipboardList,
+  LifeBuoy,
+  Megaphone,
+  Sparkles,
   Check,
   ClipboardCheck,
   Handshake,
@@ -19,6 +26,19 @@ import { services, steps, why } from '../data/services'
 const stepIcons = [UserSearch, Handshake, Settings, TrendingUp]
 
 const whyIcons = [ClipboardCheck, BadgeCheck, Users, Headset, TrendingUp]
+
+// Matched by position in data/services.ts; the last one is the custom "case by case" card
+const serviceIcons = [Briefcase, Megaphone, ClipboardList, Calculator, LifeBuoy, Sparkles]
+
+function iconFor(service: (typeof services)[number]) {
+  // Match by title: the modal's `selected` is a reactive proxy, so indexOf() would not find it
+  const index = services.findIndex((item) => item.t === service.t)
+  return serviceIcons[(index < 0 ? 0 : index) % serviceIcons.length]
+}
+
+function isCustom(service: (typeof services)[number]) {
+  return service.t.toLowerCase().includes('case by case')
+}
 
 const videoTestimonials = [
   {
@@ -51,10 +71,17 @@ const heroImage =
 const whyImage =
   'https://images.pexels.com/photos/1181396/pexels-photo-1181396.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=900&h=1200'
 
+// Figures taken from the About and FAQ content
+const highlights = [
+  { value: '87', label: 'Happy Clients Worldwide' },
+  { value: '150', label: 'Successful Apprentice Placements' },
+  { value: 'Top 5%', label: 'of candidates are matched' },
+]
+
 const section = 'mx-auto max-w-7xl px-5 mt-16 md:mt-24'
 const headingRow = 'mb-8 flex items-center gap-4 md:mb-12'
 const headingText = 'poppins text-2xl font-extrabold uppercase text-navy sm:text-3xl lg:text-5xl'
-const headingLine = 'h-1 flex-1 bg-navy'
+const headingLine = 'h-1 flex-1 rounded-full bg-navy'
 
 // Services modal (native <dialog> handles Esc key and focus)
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -90,11 +117,14 @@ onBeforeUnmount(unlockScroll)
 
     <div class="hero-rise mx-auto w-full max-w-5xl px-5 py-8 text-center sm:py-16">
       <p
-        class="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-widest text-white backdrop-blur sm:px-4 sm:py-2 sm:text-xs"
+        class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-widest text-white backdrop-blur sm:px-4 sm:py-2 sm:text-xs"
       >
+        <span class="size-1.5 rounded-full bg-[#2dd4bf]" aria-hidden="true"></span>
         Virtual assistants, on demand
       </p>
-      <h1 class="poppins mt-4 text-3xl font-extrabold leading-[1.15] text-white sm:mt-6 sm:text-5xl lg:text-6xl">
+      <h1
+        class="poppins mt-4 text-balance text-3xl font-extrabold leading-[1.15] text-white sm:mt-6 sm:text-5xl lg:text-6xl"
+      >
         Hire Top-Tier Virtual Professionals,
         <span class="text-[#2dd4bf]">On Demand.</span>
       </h1>
@@ -108,8 +138,12 @@ onBeforeUnmount(unlockScroll)
       </p>
 
       <div class="mt-6 grid gap-3 sm:mx-auto sm:mt-9 sm:w-fit sm:auto-cols-fr sm:grid-flow-col">
-        <RouterLink to="/for-business" class="btn btn-p justify-center shadow-lg shadow-teal/30">
-          Find Your Assistant →
+        <RouterLink
+          to="/for-business"
+          class="btn btn-p items-center justify-center gap-2 shadow-lg shadow-teal/30"
+        >
+          Find Your Assistant
+          <ArrowRight :size="18" aria-hidden="true" />
         </RouterLink>
         <RouterLink
           to="/contact-us"
@@ -121,6 +155,18 @@ onBeforeUnmount(unlockScroll)
     </div>
   </section>
 
+  <!-- At a glance (overlaps the hero) -->
+  <section class="relative z-10 mx-auto -mt-10 max-w-5xl px-5" aria-label="ApprenticeSync at a glance">
+    <dl
+      class="grid gap-px overflow-hidden rounded-2xl bg-slate-200 shadow-xl ring-1 ring-slate-900/5 sm:grid-cols-3"
+    >
+      <div v-for="item in highlights" :key="item.label" class="flex flex-col bg-white px-6 py-6 text-center">
+        <dt class="order-last mt-1 text-sm font-medium text-slate-600">{{ item.label }}</dt>
+        <dd class="poppins text-3xl font-extrabold text-teal md:text-4xl">{{ item.value }}</dd>
+      </div>
+    </dl>
+  </section>
+
   <!-- About -->
   <section :class="section">
     <div :class="headingRow">
@@ -128,15 +174,15 @@ onBeforeUnmount(unlockScroll)
       <span :class="headingLine" aria-hidden="true" />
     </div>
 
-    <div class="grid items-center gap-10 md:grid-cols-2">
-      <div class="leading-relaxed text-slate-700 md:text-justify">
+    <div class="grid items-center gap-10 md:grid-cols-2 md:gap-14">
+      <div class="leading-relaxed text-slate-700">
         <p>
           ApprenticeSync was built on one belief —
           <strong class="text-navy">great businesses deserve great support</strong>. We bridge the
           gap between global companies and exceptional virtual professionals from the Philippines
           and beyond.
         </p>
-        <h3 class="poppins my-6 text-center text-2xl font-bold text-navy2 md:text-3xl">
+        <h3 class="poppins my-6 text-center text-2xl font-bold text-navy2 md:text-left md:text-3xl">
           Our Mission Is Simple
         </h3>
         <p>
@@ -152,12 +198,18 @@ onBeforeUnmount(unlockScroll)
         </div>
       </div>
 
-      <img
-        :src="logoMark"
-        alt="ApprenticeSync logo"
-        class="mx-auto w-full max-w-xs md:max-w-md"
-        loading="lazy"
-      />
+      <div class="relative mx-auto w-full max-w-xs md:max-w-md">
+        <div
+          class="absolute inset-0 -z-10 translate-x-3 translate-y-3 rounded-3xl bg-mist"
+          aria-hidden="true"
+        ></div>
+        <img
+          :src="logoMark"
+          alt="ApprenticeSync logo"
+          class="w-full rounded-3xl bg-white p-6 shadow-lg ring-1 ring-slate-900/5"
+          loading="lazy"
+        />
+      </div>
     </div>
   </section>
 
@@ -214,41 +266,73 @@ onBeforeUnmount(unlockScroll)
       <span :class="headingLine" aria-hidden="true" />
     </div>
 
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <button
         v-for="service in services"
         :key="service.t"
         type="button"
         aria-haspopup="dialog"
-        class="flex min-h-44 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl bg-navy2 p-6 text-center text-white transition hover:-translate-y-1 hover:bg-[#1a6194] hover:shadow-xl lg:min-h-64"
+        class="group relative flex cursor-pointer flex-col rounded-2xl border p-7 text-left transition duration-300 hover:-translate-y-1 hover:border-teal hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        :class="
+          isCustom(service)
+            ? 'border-dashed border-navy2/40 bg-mist'
+            : 'border-slate-200 bg-white shadow-sm'
+        "
         @click="openService(service)"
       >
-        <span class="poppins text-2xl font-bold leading-tight lg:text-3xl">{{ service.t }}</span>
-        <span class="text-sm text-white/70">Click to view</span>
+        <span
+          class="grid size-14 place-items-center rounded-xl bg-navy2 text-white transition duration-300 group-hover:bg-teal"
+        >
+          <component :is="iconFor(service)" :size="26" aria-hidden="true" />
+        </span>
+
+        <h3 class="poppins mt-5 text-xl font-bold leading-snug text-navy">{{ service.t }}</h3>
+        <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">{{ service.d }}</p>
+
+        <span class="mt-5 inline-flex items-center gap-2 pt-1 text-sm font-semibold text-teal">
+          View details
+          <ArrowRight :size="16" class="transition group-hover:translate-x-1" aria-hidden="true" />
+        </span>
       </button>
     </div>
 
     <dialog
       ref="dialog"
       aria-labelledby="service-title"
-      class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-navy/70"
+      class="service-dialog m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-navy/70 backdrop:backdrop-blur-sm"
       @click.self="closeService"
       @close="unlockScroll"
     >
-      <div v-if="selected" class="relative p-8 text-center">
-        <button
-          type="button"
-          aria-label="Close"
-          class="absolute right-3 top-3 cursor-pointer rounded-full p-2 text-slate-500 hover:bg-mist hover:text-navy"
-          @click="closeService"
+      <div v-if="selected">
+        <div
+          class="relative bg-linear-to-br from-navy via-navy2 to-[#1a6194] px-8 pb-8 pt-10 text-center"
         >
-          <X :size="20" />
-        </button>
-        <h3 id="service-title" class="poppins px-6 text-2xl font-bold text-navy2">
-          {{ selected.t }}
-        </h3>
-        <p class="mt-4 text-slate-600">{{ selected.d }}</p>
-        <RouterLink to="/services" class="btn btn-p mt-6">Learn more</RouterLink>
+          <button
+            type="button"
+            aria-label="Close"
+            class="absolute right-3 top-3 cursor-pointer rounded-full p-2 text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+            @click="closeService"
+          >
+            <X :size="20" aria-hidden="true" />
+          </button>
+          <span
+            class="mx-auto grid size-16 place-items-center rounded-2xl bg-white/10 text-[#2dd4bf] ring-1 ring-white/20"
+          >
+            <component :is="iconFor(selected)" :size="30" aria-hidden="true" />
+          </span>
+          <p class="mt-5 text-xs font-semibold uppercase tracking-widest text-[#2dd4bf]">Our service</p>
+          <h3 id="service-title" class="poppins mt-2 text-balance text-2xl font-bold text-white">
+            {{ selected.t }}
+          </h3>
+        </div>
+
+        <div class="p-8 text-center">
+          <p class="leading-relaxed text-slate-600">{{ selected.d }}</p>
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <RouterLink to="/contact-us" class="btn btn-p justify-center">Request a Match</RouterLink>
+            <RouterLink to="/services" class="btn btn-o justify-center">Learn more</RouterLink>
+          </div>
+        </div>
       </div>
     </dialog>
   </section>
@@ -283,7 +367,7 @@ onBeforeUnmount(unlockScroll)
           </span>
           <div class="min-w-0 flex-1">
             <h3 class="poppins text-lg font-bold text-navy2">{{ item.t }}</h3>
-            <p class="mt-1 text-sm text-slate-600">{{ item.d }}</p>
+            <p class="mt-1 text-sm leading-relaxed text-slate-600">{{ item.d }}</p>
           </div>
           <span class="hidden size-6 shrink-0 place-items-center rounded-full bg-green-600 text-white sm:grid">
             <Check :size="14" :stroke-width="4" aria-hidden="true" />
@@ -297,18 +381,18 @@ onBeforeUnmount(unlockScroll)
   <section class="mt-16 bg-navy2 py-14 md:mt-24 md:py-20">
     <div class="mx-auto max-w-7xl px-5">
       <div :class="headingRow">
-        <span class="h-1 flex-1 bg-white" aria-hidden="true" />
+        <span class="h-1 flex-1 rounded-full bg-white/80" aria-hidden="true" />
         <h2 class="poppins text-center text-2xl font-extrabold uppercase text-white sm:text-3xl lg:text-5xl">
           What our clients say
         </h2>
-        <span class="h-1 flex-1 bg-white" aria-hidden="true" />
+        <span class="h-1 flex-1 rounded-full bg-white/80" aria-hidden="true" />
       </div>
 
       <div class="grid gap-6 lg:grid-cols-2">
         <article
           v-for="video in videoTestimonials"
           :key="video.id"
-          class="rounded-2xl border border-white/20 p-4 sm:p-6"
+          class="rounded-2xl border border-white/20 bg-white/5 p-4 sm:p-6"
         >
           <iframe
             :src="`https://www.youtube-nocookie.com/embed/${video.id}`"
@@ -320,8 +404,9 @@ onBeforeUnmount(unlockScroll)
             allowfullscreen
           />
           <div class="mt-5 grid gap-4 text-sm leading-relaxed text-slate-200">
+            <h3 class="poppins text-lg font-bold leading-snug text-white">{{ video.title }}</h3>
             <p v-for="text in video.paragraphs" :key="text">{{ text }}</p>
-            <p class="font-bold text-white">{{ video.closing }}</p>
+            <p class="border-l-4 border-teal py-1 pl-4 font-bold text-white">{{ video.closing }}</p>
           </div>
         </article>
       </div>
@@ -366,9 +451,21 @@ onBeforeUnmount(unlockScroll)
   }
 }
 
+.service-dialog[open] {
+  animation: pop 0.25s ease-out both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-zoom,
-  .hero-rise {
+  .hero-rise,
+  .service-dialog[open] {
     animation: none;
   }
 }

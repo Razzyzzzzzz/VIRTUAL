@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Handshake, TrendingUp, Wrench } from 'lucide-vue-next'
+import { ArrowRight, Check, Handshake, Quote, TrendingUp, Wrench } from 'lucide-vue-next'
 import PageHero from '../components/common/PageHero.vue'
 import FAQAccordion from '../components/common/FAQAccordion.vue'
 
@@ -97,7 +97,7 @@ const faqs = [
   },
 ]
 
-const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
+const heading = 'poppins text-center text-3xl font-extrabold text-navy md:text-4xl'
 </script>
 
 <template>
@@ -123,8 +123,9 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
 
   <!-- Who we serve -->
   <section class="bg-mist px-5 py-14 text-center md:py-20">
-    <h2 :class="heading">Who We Serve</h2>
-    <p class="mx-auto mt-4 max-w-xl text-slate-600">
+    <p class="text-xs font-semibold uppercase tracking-widest text-teal">Two sides, one platform</p>
+    <h2 :class="heading" class="mt-3">Who We Serve</h2>
+    <p class="mx-auto mt-4 max-w-xl leading-relaxed text-slate-600">
       Whether you’re a business seeking skilled virtual support or an apprentice ready to gain
       experience, our services are built to connect, empower, and grow both sides.
     </p>
@@ -134,9 +135,9 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
     <article
       v-for="audience in audiences"
       :key="audience.title"
-      class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg transition hover:shadow-2xl"
+      class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-2xl"
     >
-      <div class="aspect-3/2 overflow-hidden bg-navy2">
+      <div class="aspect-[3/2] overflow-hidden bg-navy2">
         <img
           :src="audience.image"
           :alt="audience.alt"
@@ -145,7 +146,7 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
         />
       </div>
       <div class="flex flex-1 flex-col p-7">
-        <h3 class="poppins text-2xl font-bold">{{ audience.title }}</h3>
+        <h3 class="poppins text-2xl font-bold text-navy">{{ audience.title }}</h3>
         <ul class="mt-4 grid gap-3 text-slate-600">
           <li v-for="point in audience.points" :key="point" class="flex gap-3">
             <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded bg-green-600 text-white">
@@ -155,8 +156,9 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
           </li>
         </ul>
         <div class="mt-auto pt-6">
-          <RouterLink :to="audience.to" class="btn btn-p w-full justify-center">
+          <RouterLink :to="audience.to" class="btn btn-p w-full items-center justify-center gap-2">
             {{ audience.button }}
+            <ArrowRight :size="18" aria-hidden="true" />
           </RouterLink>
         </div>
       </div>
@@ -168,17 +170,23 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
     <h2 :class="heading">Our Core Services</h2>
     <div class="mt-10 grid gap-6 md:grid-cols-3">
       <article
-        v-for="item in coreServices"
+        v-for="(item, index) in coreServices"
         :key="item.title"
-        class="group rounded-2xl border border-slate-200 p-8 text-center shadow-sm transition hover:-translate-y-1 hover:border-teal hover:shadow-xl"
+        class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal hover:shadow-xl"
       >
         <span
-          class="mx-auto grid size-16 place-items-center rounded-full bg-navy2 text-white transition group-hover:bg-teal"
+          class="poppins absolute right-5 top-4 text-4xl font-extrabold text-slate-100 transition group-hover:text-teal/20"
+          aria-hidden="true"
+        >
+          {{ String(index + 1).padStart(2, '0') }}
+        </span>
+        <span
+          class="relative mx-auto grid size-16 place-items-center rounded-full bg-navy2 text-white transition group-hover:bg-teal"
         >
           <component :is="item.icon" :size="30" aria-hidden="true" />
         </span>
-        <h3 class="poppins mt-5 text-xl font-bold">{{ item.title }}</h3>
-        <p class="mt-3 leading-relaxed text-slate-600">{{ item.text }}</p>
+        <h3 class="poppins relative mt-5 text-xl font-bold text-navy">{{ item.title }}</h3>
+        <p class="relative mt-3 leading-relaxed text-slate-600">{{ item.text }}</p>
       </article>
     </div>
   </section>
@@ -193,10 +201,11 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
           :key="story.name"
           class="flex flex-col rounded-2xl border-t-4 border-teal bg-white p-7 shadow-md"
         >
-          <blockquote class="flex-1 italic leading-relaxed text-slate-600">
-            “{{ story.quote }}”
+          <Quote :size="28" class="text-teal/30" aria-hidden="true" />
+          <blockquote class="mt-3 flex-1 leading-relaxed text-slate-600">
+            {{ story.quote }}
           </blockquote>
-          <figcaption class="mt-6 flex items-center gap-3">
+          <figcaption class="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
             <span
               class="grid size-12 shrink-0 place-items-center rounded-full bg-navy font-bold text-white"
               aria-hidden="true"
@@ -224,13 +233,13 @@ const heading = 'poppins text-center text-3xl font-extrabold md:text-4xl'
   <!-- Hire CTA -->
   <section class="-mb-16 mt-16 bg-mist px-5 py-14 md:-mb-24 md:mt-24 md:py-20">
     <div
-      class="mx-auto flex max-w-4xl flex-col items-center gap-8 rounded-2xl border-2 border-navy2 bg-white p-7 text-center shadow-2xl md:flex-row md:justify-between md:p-10 md:text-left"
+      class="mx-auto flex max-w-4xl flex-col items-center gap-8 rounded-2xl bg-navy p-8 text-center shadow-2xl md:flex-row md:justify-between md:p-12 md:text-left"
     >
       <div>
-        <h2 class="poppins text-xl font-bold text-navy2 md:text-2xl">
+        <h2 class="poppins text-xl font-bold text-white md:text-2xl">
           Ready to grow your workforce with skilled apprentices?
         </h2>
-        <p class="mt-3 text-slate-600">
+        <p class="mt-3 text-slate-300">
           Join our network of satisfied business partners and start building a stronger team with
           skilled apprentices.
         </p>

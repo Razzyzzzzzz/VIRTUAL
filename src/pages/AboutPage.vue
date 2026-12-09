@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { BookOpen, Globe, Plus, Target } from 'lucide-vue-next'
+import { BookOpen, Globe, Plus, Quote, Target } from 'lucide-vue-next'
 import headset from '../assets/images/logo-headset.jpeg'
 
 const cards = [
@@ -58,6 +58,13 @@ function countUp(duration = 2000) {
 
 onMounted(() => {
   if (!statsList.value) return
+
+  // Respect reduced-motion: show the final numbers right away
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    counts.value = stats.map((stat) => stat.value)
+    return
+  }
+
   observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return
@@ -117,10 +124,21 @@ const team: { name: string; role: string; photo?: string }[] = [
 
 <template>
   <!-- Hero -->
-  <section class="bg-linear-to-br from-navy via-navy2 to-[#1a6194]">
-    <div class="mx-auto max-w-4xl px-5 pb-32 pt-16 text-center md:pb-40 md:pt-24">
-      <p class="text-xs font-semibold uppercase tracking-widest text-teal">About us</p>
-      <h1 class="poppins mt-4 text-3xl font-extrabold leading-tight text-white md:text-5xl">
+  <section class="relative overflow-hidden bg-linear-to-br from-navy via-navy2 to-[#1a6194]">
+    <div
+      class="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-teal/20 blur-3xl"
+      aria-hidden="true"
+    ></div>
+    <div class="relative mx-auto max-w-4xl px-5 pb-32 pt-16 text-center md:pb-40 md:pt-24">
+      <p
+        class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-teal"
+      >
+        <span class="size-1.5 rounded-full bg-teal" aria-hidden="true"></span>
+        About us
+      </p>
+      <h1
+        class="poppins mt-5 text-balance text-3xl font-extrabold leading-tight text-white md:text-5xl"
+      >
         Connecting Global Businesses with Skilled Filipino Virtual Assistant Apprentices
       </h1>
       <p class="mx-auto mt-5 max-w-2xl text-slate-200 md:text-lg">
@@ -131,14 +149,14 @@ const team: { name: string; role: string; photo?: string }[] = [
   </section>
 
   <!-- Who we are / Mission (overlaps the hero) -->
-  <section class="mx-auto -mt-20 grid max-w-5xl gap-6 px-5 md:-mt-24 md:grid-cols-2">
+  <section class="relative mx-auto -mt-20 grid max-w-5xl gap-6 px-5 md:-mt-24 md:grid-cols-2">
     <article
       v-for="card in cards"
       :key="card.title"
-      class="rounded-2xl bg-white p-7 shadow-xl transition hover:-translate-y-1 hover:shadow-2xl md:p-10"
+      class="rounded-2xl border border-slate-100 bg-white p-7 shadow-xl transition duration-300 hover:-translate-y-1 hover:shadow-2xl md:p-10"
     >
       <span class="block h-1 w-10 rounded bg-teal" aria-hidden="true" />
-      <h2 class="poppins mt-5 text-2xl font-bold">{{ card.title }}</h2>
+      <h2 class="poppins mt-5 text-2xl font-bold text-navy">{{ card.title }}</h2>
       <p class="mt-4 leading-relaxed text-slate-600">{{ card.text }}</p>
     </article>
   </section>
@@ -146,7 +164,7 @@ const team: { name: string; role: string; photo?: string }[] = [
   <!-- Why ApprenticeSync -->
   <section class="mt-16 bg-mist py-14 md:mt-24 md:py-20">
     <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 lg:grid-cols-2 lg:gap-16">
-      <div class="grid place-items-center rounded-3xl bg-white p-8 shadow-lg md:p-12">
+      <div class="grid place-items-center rounded-3xl bg-white p-8 shadow-lg ring-1 ring-slate-900/5 md:p-12">
         <img
           :src="headset"
           alt="ApprenticeSync headset logo"
@@ -156,23 +174,23 @@ const team: { name: string; role: string; photo?: string }[] = [
       </div>
 
       <div>
-        <h2 class="poppins text-3xl font-extrabold md:text-4xl">Why ApprenticeSync?</h2>
+        <h2 class="poppins text-3xl font-extrabold text-navy md:text-4xl">Why ApprenticeSync?</h2>
         <div class="mt-8 grid gap-3">
           <details
             v-for="(reason, index) in reasons"
             :key="reason.title"
             name="why-apprenticesync"
             :open="index === 0"
-            class="group rounded-xl border border-slate-200 bg-white shadow-sm open:border-teal"
+            class="group rounded-xl border border-slate-200 bg-white shadow-sm transition open:border-teal open:shadow-md"
           >
             <summary
-              class="flex cursor-pointer list-none items-center gap-4 p-5 font-semibold text-navy [&::-webkit-details-marker]:hidden"
+              class="flex cursor-pointer list-none items-center gap-4 rounded-xl p-5 font-semibold text-navy focus-visible:outline-2 focus-visible:outline-teal [&::-webkit-details-marker]:hidden"
             >
               <component :is="reason.icon" :size="22" class="shrink-0 text-teal" aria-hidden="true" />
               <span class="flex-1">{{ reason.title }}</span>
-              <Plus :size="20" class="shrink-0 transition group-open:rotate-45" aria-hidden="true" />
+              <Plus :size="20" class="shrink-0 text-teal transition group-open:rotate-45" aria-hidden="true" />
             </summary>
-            <p class="px-5 pb-5 text-slate-600">{{ reason.text }}</p>
+            <p class="px-5 pb-5 leading-relaxed text-slate-600">{{ reason.text }}</p>
           </details>
         </div>
       </div>
@@ -182,8 +200,8 @@ const team: { name: string; role: string; photo?: string }[] = [
   <!-- Some numbers -->
   <section class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 md:grid-cols-3 md:py-20">
     <div>
-      <h2 class="poppins text-2xl font-bold">Some Numbers</h2>
-      <p class="mt-3 text-slate-600">
+      <h2 class="poppins text-2xl font-bold text-navy">Some Numbers</h2>
+      <p class="mt-3 leading-relaxed text-slate-600">
         Real impact. Measurable growth. Here’s a quick look at what we’ve achieved together.
       </p>
     </div>
@@ -191,12 +209,12 @@ const team: { name: string; role: string; photo?: string }[] = [
       <div
         v-for="(stat, index) in stats"
         :key="stat.label"
-        class="flex items-center gap-4 rounded-2xl border border-slate-200 p-6 shadow-sm"
+        class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
       >
-        <dd class="poppins min-w-24 text-5xl font-extrabold tabular-nums text-teal">
+        <dt class="poppins font-bold text-navy">{{ stat.label }}</dt>
+        <dd class="poppins order-first min-w-24 text-5xl font-extrabold tabular-nums text-teal">
           {{ counts[index] }}
         </dd>
-        <dt class="poppins font-bold text-navy">{{ stat.label }}</dt>
       </div>
     </dl>
   </section>
@@ -204,17 +222,20 @@ const team: { name: string; role: string; photo?: string }[] = [
   <!-- Success stories -->
   <section class="bg-mist py-14 md:py-20">
     <div class="mx-auto max-w-7xl px-5">
-      <h2 class="poppins text-center text-3xl font-extrabold md:text-4xl">Success Stories</h2>
+      <h2 class="poppins text-center text-3xl font-extrabold text-navy md:text-4xl">
+        Success Stories
+      </h2>
       <div class="mt-10 grid gap-6 lg:grid-cols-3">
         <figure
           v-for="story in stories"
           :key="story.name"
-          class="flex flex-col rounded-2xl border-t-4 border-teal bg-white p-7 shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+          class="flex flex-col rounded-2xl border-t-4 border-teal bg-white p-7 shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
         >
-          <blockquote class="flex-1 italic leading-relaxed text-slate-600">
-            “{{ story.quote }}”
+          <Quote :size="28" class="text-teal/30" aria-hidden="true" />
+          <blockquote class="mt-3 flex-1 leading-relaxed text-slate-600">
+            {{ story.quote }}
           </blockquote>
-          <figcaption class="mt-6 flex items-center gap-3">
+          <figcaption class="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
             <span
               class="grid size-12 shrink-0 place-items-center rounded-full bg-navy font-bold text-white"
               aria-hidden="true"
@@ -233,7 +254,8 @@ const team: { name: string; role: string; photo?: string }[] = [
 
   <!-- Team intro -->
   <section class="mx-auto max-w-5xl px-5 pt-14 text-center md:pt-20">
-    <h2 class="poppins text-3xl font-extrabold md:text-4xl">
+    <p class="text-xs font-semibold uppercase tracking-widest text-teal">Our team</p>
+    <h2 class="poppins mt-3 text-balance text-3xl font-extrabold text-navy md:text-4xl">
       Meet the Team Behind ApprenticeSync
     </h2>
     <p class="mx-auto mt-5 max-w-3xl leading-relaxed text-slate-600">
@@ -243,27 +265,29 @@ const team: { name: string; role: string; photo?: string }[] = [
       the way.
     </p>
 
+    <!-- Static cards: no hover or motion effects -->
     <ul class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
       <li
         v-for="member in team"
         :key="member.name"
-        class="group mx-auto w-full max-w-xs overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
+        class="mx-auto flex w-full max-w-xs flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md"
       >
-        <div class="aspect-[6/5] overflow-hidden bg-navy2">
+        <!-- 6/5 + object-top crops off the name caption that is baked into the photo files -->
+        <div class="aspect-[6/5] overflow-hidden bg-slate-100">
           <img
             v-if="member.photo"
             :src="member.photo"
-            :alt="member.name"
-            class="size-full object-cover object-top transition duration-300 group-hover:scale-105"
+            alt=""
+            class="size-full object-cover object-top"
             loading="lazy"
           />
-          <div v-else class="grid size-full place-items-center text-6xl font-bold text-white" aria-hidden="true">
+          <div v-else class="grid size-full place-items-center bg-navy2 text-6xl font-bold text-white" aria-hidden="true">
             {{ member.name.charAt(0) }}
           </div>
         </div>
-        <div class="p-5">
-          <h3 class="poppins text-base font-bold text-navy2">{{ member.name }}</h3>
-          <p class="mt-1 text-sm text-slate-600">{{ member.role }}</p>
+        <div class="flex flex-1 flex-col justify-center border-t-4 border-teal px-5 py-5 text-center">
+          <h3 class="poppins text-base font-bold leading-snug text-navy">{{ member.name }}</h3>
+          <p class="mt-1 text-sm font-medium text-teal">{{ member.role }}</p>
         </div>
       </li>
     </ul>
@@ -272,13 +296,13 @@ const team: { name: string; role: string; photo?: string }[] = [
   <!-- Hire CTA -->
   <section class="-mb-16 mt-16 bg-mist px-5 py-14 md:-mb-24 md:mt-24 md:py-20">
     <div
-      class="mx-auto flex max-w-4xl flex-col items-center gap-8 rounded-2xl border-2 border-navy2 bg-white p-7 text-center shadow-2xl md:flex-row md:justify-between md:p-10 md:text-left"
+      class="mx-auto flex max-w-4xl flex-col items-center gap-8 rounded-2xl bg-navy p-8 text-center shadow-2xl md:flex-row md:justify-between md:p-12 md:text-left"
     >
       <div>
-        <h2 class="poppins text-xl font-bold text-navy2 md:text-2xl">
+        <h2 class="poppins text-xl font-bold text-white md:text-2xl">
           Ready to grow your workforce with skilled apprentices?
         </h2>
-        <p class="mt-3 text-slate-600">
+        <p class="mt-3 text-slate-300">
           Join our network of satisfied business partners and start building a stronger team with
           skilled apprentices.
         </p>
